@@ -1,5 +1,5 @@
 #include "server.h"
-#include "client_handler.h"
+#include "net_utils.h"
 
 #include <arpa/inet.h>
 #include <cstring>
@@ -8,7 +8,10 @@
 #include <sys/socket.h>
 #include <thread>
 
-Server::Server(int port) : port_(port), server_fd_(-1) {}
+Server::Server(int port) : port_(port), server_fd_(-1)
+{
+    setupSocket();
+}
 
 void Server::setupSocket()
 {
@@ -38,34 +41,32 @@ void Server::setupSocket()
         exit(EXIT_FAILURE);
     }
 
-    if (listen(server_fd_, 3) < 0)
+    if (listen(server_fd_, SOMAXCONN) < 0)
     {
         std::cerr << "Listen failed" << std::endl;
         exit(EXIT_FAILURE);
     }
+
+    std::cout << "Server listening on port " << port_ << std::endl;
+
+    int val = makeNonBlocking(server_fd_);
+    if (val == -1)
+    {
+        std::cerr << "Failed to set non-blocking mode" << std::endl;
+        exit(EXIT_FAILURE);
+    }
 }
 
-void Server::start()
+int Server::listenFd() const
 {
-    setupSocket();
-    std::cout << "Server started on port: " << port_ << std::endl;
+    return server_fd_;
+}
 
-    while (1)
-    {
-        sockaddr_in client_address;
-        socklen_t client_addr_len = sizeof(client_address);
-        int client_fd = accept(server_fd_, (struct sockaddr *)&client_address, &client_addr_len);
-        if (client_fd < 0)
-        {
-            std::cerr << "Accept failed" << std::endl;
-            continue;
-        }
-        std::cout << "New connection accepted (fd=" << client_fd << ")\n";
-
-        std::thread([client_fd]()
-                    {
-                ClientHandler handler(client_fd);
-                handler(); })
-            .detach();
-    }
+int Server::acceptClient()
+{
+    sockaddr_in client_address;
+    socklen_t client_addr_len = sizeof(client_address);
+    int client_fd = accept(server_fd_, (struct sockaddr *)&client_address, &client_addr_len);
+    // std::cout << "Accepted client fd: " << client_fd << std::endl;
+    return client_fd;
 }

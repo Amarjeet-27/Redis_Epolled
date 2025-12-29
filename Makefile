@@ -7,10 +7,11 @@ BUILD_DIR = build
 SOURCES = \
 	$(SRC_DIR)/main.cpp \
 	$(SRC_DIR)/server.cpp \
-	$(SRC_DIR)/client_handler.cpp \
 	$(SRC_DIR)/resp_parser.cpp \
+	$(SRC_DIR)/event_loop.cpp \
+	$(SRC_DIR)/net_utils.cpp \
+	$(SRC_DIR)/connection.cpp \
 	$(SRC_DIR)/datastore.cpp \
-	$(SRC_DIR)/command_parser.cpp
 
 TARGET = $(BUILD_DIR)/redis_v2
 

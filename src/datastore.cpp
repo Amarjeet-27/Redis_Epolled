@@ -3,7 +3,7 @@
 
 int DataStore::ttl(const std::string &key)
 {
-    std::lock_guard<std::mutex> lock(mutex_);
+    // std::lock_guard<std::mutex> lock(mutex_);
 
     // Key does not exist
     if (store_.find(key) == store_.end())
@@ -40,7 +40,7 @@ int DataStore::ttl(const std::string &key)
 
 bool DataStore::persist(const std::string &key)
 {
-    std::lock_guard<std::mutex> lock(mutex_);
+    // std::lock_guard<std::mutex> lock(mutex_);
 
     // Key does not exist
     if (store_.find(key) == store_.end())
@@ -64,7 +64,7 @@ void DataStore::set(const std::string &key,
                     const std::string &value,
                     int ttl_seconds)
 {
-    std::lock_guard<std::mutex> lock(mutex_);
+    // std::lock_guard<std::mutex> lock(mutex_);
 
     store_[key] = value;
 
@@ -96,7 +96,7 @@ bool DataStore::isExpired(const std::string &key)
 
 bool DataStore::get(const std::string &key, std::string &value)
 {
-    std::lock_guard<std::mutex> lock(mutex_);
+    // std::lock_guard<std::mutex> lock(mutex_);
 
     if (isExpired(key))
     {
@@ -116,7 +116,7 @@ bool DataStore::get(const std::string &key, std::string &value)
 bool DataStore::del(const std::string &key)
 {
     // Implementation for deleting a key-value pair
-    std::lock_guard<std::mutex> lock(mutex_);
+    // std::lock_guard<std::mutex> lock(mutex_);
     expiry_.erase(key);
     return store_.erase(key) > 0;
 }

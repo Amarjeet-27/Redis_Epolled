@@ -10,6 +10,7 @@ class Server
 
 public:
     explicit Server(int port);
-    void start();
+    int listenFd() const;
+    int acceptClient();
 };
 #endif // SERVER_H
